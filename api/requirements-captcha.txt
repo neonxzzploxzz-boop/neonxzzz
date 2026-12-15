@@ -1,0 +1,20 @@
+# Deps OPCIONALES del solver de captcha (A2).
+#
+# La API funciona SIN esto: el solver queda OFF y los checks contra tiendas
+# con proteccion bot fallan (se ve en /health: "captcha_solver": "disabled").
+#
+# Por que NO estan en requirements.txt: el solver usa Selenium + Chromium.
+# En Render free (512 MB, disco efimero) Chromium NO entra, y el codigo lo
+# descarga en cada arranque (webdriver_manager), o sea que ademas de no
+# entrar, lo bajaria en cada deploy.
+#
+# Cuando lo instales, ademas hace falta Chromium en el PATH del sistema:
+#   apt-get install -y chromium chromium-driver
+# y el solver debe poder escribir en un directorio de trabajo temporal.
+#
+# Instalacion (Linux):
+#   pip install -r requirements-captcha.txt
+#
+# Ver A1 y A2 en api/REVIEW-API.md.
+selenium>=4.20.0
+webdriver-manager>=4.0.1

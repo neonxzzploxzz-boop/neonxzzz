@@ -1,0 +1,23 @@
+Flask==3.0.0
+requests==2.31.0
+gunicorn==21.2.0
+beautifulsoup4==4.12.2
+lxml==4.9.3
+urllib3==2.1.0
+PyJWT==2.8.0
+
+# A8: curl_cffi habla con la pila TLS de Chrome (impersonate="chrome"), que
+# es lo que evita que Shopify bloquee los pedidos (el fingerprint de
+# OpenSSL de requests se delata al primer pedido). Trae wheels para Linux
+# x86_64 y Python 3.8+, asi que instala bien en Render.
+#
+# VERIFICADO con la libreria real (0.17.1): Session(impersonate=, verify=,
+# trust_env=), request(headers=, proxies=, verify=, timeout=, json=, data=,
+# allow_redirects=) y cookies.set/get existen tal cual, y las excepciones
+# (ProxyError, Timeout, ConnectionError, SSLError) tienen los mismos
+# nombres que las de requests. El piso es 0.17.0 por eso: es la version
+# contra la que se probo el adaptador.
+#
+# Si algo cambia en el futuro, la API cae SOLA a requests (el import es
+# opcional) y avisa al arrancar: no se rompe.
+curl_cffi>=0.17.0

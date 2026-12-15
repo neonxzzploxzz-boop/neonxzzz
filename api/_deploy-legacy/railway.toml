@@ -1,0 +1,17 @@
+# Railway Deployment Configuration
+
+[deploy]
+startCommand = "gunicorn cxc-checker-captcha-integrated:app --bind 0.0.0.0:$PORT --workers 1 --timeout 120"
+healthcheckPath = "/health"
+restartPolicy = "on-failure"
+restartMaxRetries = 3
+
+[deploy.env]
+PORT = "5000"
+HOST = "0.0.0.0"
+CAPTCHA_SOLVER_ENABLED = "true"
+MAX_CAPTCHA_RETRIES = "3"
+
+[build]
+pythonVersion = "3.11"
+installCommand = "pip install -r requirements.txt"

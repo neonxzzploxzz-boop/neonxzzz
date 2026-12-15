@@ -1,0 +1,19 @@
+[Unit]
+Description=AutoShopify Telegram Bot
+After=network.target autoshopify-api.service
+Wants=autoshopify-api.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__BASE__/bot
+EnvironmentFile=__BASE__/bot/.env
+ExecStart=__BASE__/bot/venv/bin/python telegram_bot_v2.py
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,13 @@
+# Secretos - nunca versionar
+.env
+
+# Sesion de Pyrogram (contiene credenciales de la cuenta autenticada)
+*.session
+*.session-journal
+
+# Base de datos local (keys, usuarios, uso diario)
+bot_data.db
+
+# Python
+__pycache__/
+*.pyc

@@ -1,0 +1,110 @@
+{
+  "bot/telegram_bot_v2.py": [
+    "class _LazyDB",
+    "def refund_daily",
+    "SCAN_VERIFY_SSL",
+    "def _scan_probe_site",
+    "def _auto_mark_dead",
+    "SITE_FATAL_STRIKES",
+    "def categorize_result",
+    "def build_mass_template",
+    "def pick_site",
+    "STATUS_UNKNOWN",
+    "def _mask_proxy",
+    "def _api_url_is_secure",
+    "def _db_migrate",
+    "def _db_sync_columns",
+    "PROBE_PROVIDERS",
+    "async def dead_cmd",
+    "def _api_ping_url",
+    "def _dedupe_cards",
+    "charged_out_of_range",
+    "charged_oor",
+    "def _build_bucket_sites",
+    "def format_prices",
+    "def format_price_lines",
+    "def _same_money",
+    "async def tg_call",
+    "TG_FLOOD_WAIT_MAX",
+    "from pyrogram.errors import FloodWait",
+    "A28: la entrada del mass check se borra en el finally",
+    "def _db_migrate_v2_per_user",
+    "def _uid_of",
+    "def _task_key",
+    "DB_SCHEMA_VERSION = 2",
+    "POSITIVE_CATEGORIES",
+    "def _send_positive_alert",
+    "def _send_admin_copy"
+  ],
+  "api/cxc-checker-captcha-integrated.py": [
+    "def _verdict_error_message",
+    "def _validate_public_url",
+    "def _safe_get",
+    "def _mask_proxy",
+    "def reset_captcha_state",
+    "FailedReceipt",
+    "/api/user/check",
+    "def process_checkout",
+    "def _charge_state_for_code",
+    "def hcaptcha_siteverify",
+    "def _solve_with_browser",
+    "captcha_protected",
+    "def _save_users",
+    "/api/ping",
+    "def _startup_warnings",
+    "def _record_user_history",
+    "USER_HISTORY_MAX",
+    "def _translate_curl_exception",
+    "class _CurlSession",
+    "CURL_CFFI_AVAILABLE"
+  ],
+  "api/templates/admin_full.html": [
+    "esc(",
+    "attr("
+  ],
+  "tests/_bootstrap.py": [
+    "def use_temp_db",
+    "def assert_kit_clean",
+    "def export_pythonpath",
+    "def find_stray",
+    "RUNTIME_STATE_FILES"
+  ],
+  "tests/ronda9.py": [
+    "R9-01",
+    "R9-17",
+    "R9-28"
+  ],
+  "tests/ronda10.py": [
+    "R10-01",
+    "R10-07"
+  ],
+  "tests/ronda11.py": [
+    "R11-01",
+    "R11-06",
+    "R11-09",
+    "R11-12",
+    "R11-13",
+    "R11-16",
+    "R11-17",
+    "R11-19",
+    "R11-21"
+  ],
+  "tests/ronda13.py": [
+    "R13-01",
+    "R13-07",
+    "R13-14"
+  ],
+  "tests/ronda14.py": [
+    "R14-01",
+    "R14-07",
+    "R14-14"
+  ],
+  "tests/ronda15.py": [
+    "R15-01",
+    "R15-05",
+    "R15-10"
+  ],
+  "tests/stubs/pyrogram/errors.py": [
+    "class FloodWait"
+  ]
+}

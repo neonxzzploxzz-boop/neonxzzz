@@ -1,0 +1,79 @@
+services:
+  - type: web
+    name: autoshopify-api
+    runtime: python
+    plan: free
+    # Render corre el build en un container Ubuntu. El build command instala
+    # lo que este en requirements.txt (Flask, requests, gunicorn, bs4, lxml,
+    # PyJWT y curl_cffi).
+    # curl_cffi entra con el build de A8: si el install falla, la API igual
+    # arranca (el import es opcional) pero Shopify bloquea mas los pedidos.
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    # 1 worker x 8 threads: el free plan de Render da 512MB de RAM y cada
+    # worker de gunicorn con Flask + requests ronda 100-200MB. Con 2 workers
+    # te comés toda la RAM y el container se OOM-killea. Los THREADS comparten
+    # memoria (a diferencia de los workers), asi que subir de 3 a 8 no
+    # multiplica la RAM: multiplica el throughput (~2.5x). El limite real
+    # pasa a ser el pool de proxies y el rate limit por API_KEY.
+    startCommand: gunicorn wsgi_app:app --workers 1 --threads 8 --timeout 180 --bind 0.0.0.0:$PORT
+    healthCheckPath: /health
+    envVars:
+      - key: API_KEY
+        sync: false
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PROXY_LIST
+        sync: false
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      # Cookie de sesion del panel solo por HTTPS (A7)
+      - key: FORCE_HTTPS
+        value: "1"
+      # Solver de captcha (A1/A2). OFF por default: el solver de navegador
+      # necesita Chromium, que NO entra en el plan free de Render.
+      - key: CAPTCHA_SOLVER_ENABLED
+        value: "false"
+      - key: MAX_CAPTCHA_RETRIES
+        value: "3"
+      # TLS (15.3). 0 = no validar el certificado (comportamiento actual, hace
+      # falta con proxies raros). Poné 1 si no usás proxies.
+      - key: VERIFY_SSL
+        value: "0"
+      # Estado en disco (A11). El disco de Render es EFIMERO: sin un disco
+      # montado, el estado se pierde en cada deploy (proxies quemadas, sites
+      # agregadas, usuarios del portal). Montá un disco en /var/data y este
+      # valor hace que el estado viva ahí. Sin disco, el estado va al
+      # contenedor y se pierde igual.
+      - key: STATE_DIR
+        value: "/var/data"
+      # Rate limit del login admin (A7): intentos por IP y ventana
+      - key: LOGIN_MAX_ATTEMPTS
+        value: "5"
+      - key: LOGIN_WINDOW_SECONDS
+        value: "60"
+      # Rate limit de checks por API_KEY (A9)
+      - key: CHECK_MAX_PER_WINDOW
+        value: "60"
+      - key: CHECK_WINDOW_SECONDS
+        value: "60"
+      # Timeouts internos a Shopify (A3)
+      - key: HTTP_TIMEOUT_SHORT
+        value: "10"
+      - key: HTTP_TIMEOUT_MEDIUM
+        value: "15"
+      # "full" = con panel admin. "minimal" = solo /, /process, /health y
+      # /api/ping (menos superficie de ataque; el bot no usa el panel).
+      # Decidido en la ronda 9: el panel admin son ~1200 lineas de superficie
+      # que el producto no usa. Para volver a activarlo: value "full".
+      - key: FLASK_MODE
+        value: "minimal"
+
+      # hCaptcha (A1). Sin este secret, hCaptcha NO se puede resolver (no
+      # hay flujo legitimo). Es el secret del sitekey, del dashboard de
+      # hCaptcha. Ponerlo NO imprime su valor en ningun log.
+      - key: HCAPTCHA_SECRET
+        sync: false

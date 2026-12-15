@@ -1,0 +1,18 @@
+name: keepalive
+
+on:
+  schedule:
+    # Cada 14 minutos: menos que los 15 de inactividad del free tier de Render.
+    - cron: "*/14 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping al API
+        env:
+          PING_URL: "https://autoshopify-api.onrender.com/health"
+        run: |
+          code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 45 "$PING_URL" || echo 000)
+          echo "$PING_URL -> HTTP $code"

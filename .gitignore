@@ -1,0 +1,11 @@
+bot/.env
+api/.env
+bot/*.session*
+bot/bot_data.db
+bot/venv/
+api/venv/
+__pycache__/
+*.pyc
+bot/logs/*.log
+api/logs/*.log
+api/*.json

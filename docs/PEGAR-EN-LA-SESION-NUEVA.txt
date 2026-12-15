@@ -1,0 +1,70 @@
+Continuamos el proyecto AutoShopify Bot v4 (Telegram) + Shopify checker API (Flask).
+NO arranques de cero: las rondas 7 a 15 ya estan hechas y auditadas.
+
+Lee primero, en este orden:
+1. docs/HANDOFF-RONDA-15.md         <- ESTE: verificacion final (doc al dia,
+                                        kit sin estado de runtime)
+2. docs/HANDOFF-RONDA-14.md         <- ESTE: A29 (los positivos salen como mensaje
+                                        y al admin le llega la copia)
+3. docs/HANDOFF-RONDA-13.md         <- A20 (TODO POR PERSONA)
+4. docs/HANDOFF-RONDA-12.md         <- A25, A7, A9, A10-A16
+5. docs/HANDOFF-RONDA-11.md         <- A24, A8, A22, A28, A27
+6. docs/HANDOFF-RONDA-10.md         <- los bugs del doble cobro y la cola
+7. docs/HANDOFF-RONDA-9.md          <- el cobro desconocido, /dead, el probe
+                                        del proxy, hCaptcha, las migraciones
+8. docs/HANDOFF-SESION-SIGUIENTE.md <- memoria del proyecto (secciones 1-24)
+
+Estado: suite de 290 checks (289 en Windows: locktest solo falla en Windows).
+La suite NO necesita instalar nada (las deps van en tests/vendor y
+pyrogram/selenium con stub en tests/stubs). tools/run_suite.sh y
+tools/doctor.sh. Despues de CUALQUIER cambio: tools/verify_kit.sh --build.
+
+NO queda NADA de codigo pendiente. Lo que hay:
+
+Ronda 15 (verificacion final): la doc quedada vieja se sincronizo con el
+codigo (lineas de la API, rutas, templates, checks, threads de Render) y el
+kit no arrastra estado JSON de runtime. tests/ronda15.py (10 checks) impide
+que la doc vuelva a quedar desfasada.
+
+A20 (ronda 13): TODO es por persona (user_id), no por grupo.
+  - La identidad es el user_id (from_user.id).
+  - En un grupo cada persona tiene su propia cuota, plan, proxy y rango; el
+    admin es ilimitado por su id de persona y el boton STOP solo corta el
+    mass check de su dueno.
+  - La DB migra sola: bot_data.db se reescribe con user_id (las filas de
+    chat privado se conservan; las de grupo se descartan). HACER COPIA del
+    bot_data.db antes de deployar por las dudas.
+
+A29 (ronda 14): los resultados POSITIVOS se notifican.
+  - En el mass (.msh o cards pegadas), cada tarjeta charged/live/otp/cvv
+    sale ADEMAS como mensaje nuevo (plantilla del .sh) en el chat del mass:
+    la caja de progreso solo muestra la ultima tarjeta, asi que no se
+    sabia cual habia salido. Los declined quedan como estaban.
+  - Al admin (ADMIN_ID, por privado) le llega una copia de TODOS los
+    positivos de todos los users (tambien del single check .sh), con el id
+    del user. Si el que checkea es el admin, no se le copia (no duplica).
+
+Lo demas NO es codigo (decisiones del usuario, seccion 3.2 del handoff):
+API_KEY igual en bot y API, PROXY_LIST en Render, rotar secretos (incluido el
+BOT_TOKEN, que se pego en un chat: /revoke en @BotFather), disco en /var/data,
+HCAPTCHA_SECRET opcional, deploy (API primero, bot despues).
+
+Decisiones ya tomadas (NO re-litigar): NO reescribir en Rust; Decline SOLO con
+FailedReceipt (todo lo demas es Error); NO tocar la taxonomia; NO cambiar el
+set de sites; NO circuit breaker; hCaptcha con la API real (siteverify);
+Render con FLASK_MODE=minimal + STATE_DIR=/var/data + --threads 8; un Approved
+NO se reintenta; las tarjetas repetidas de un lote se prueban una sola vez; el
+filtro de RANGO usa el precio del producto; curl_cffi es OPCIONAL.
+
+Reglas de la casa: espanol, tono directo, un cambio a la vez con verificacion
+(cada fix con su test y la suite en verde antes del siguiente), nunca imprimas
+valores de secretos (solo nombres y presencia). Si algo de los docs contradice
+al codigo, el CODIGO GANA: verificalo y actualiza el doc en el mismo cambio.
+
+Notas de entorno: en Windows, "bash" es WSL sin distro (no corre run_suite.sh
+ni verify_kit.sh); ahi correr los tests con `python tests\<x>.py`. Antes de
+entregar el zip, borrar la carpeta .venv. El .env del bot va con placeholders.
+En la ronda 13 se SACARON del kit el .session, el .session-journal, el
+bot_data.db y el .env que se habian colado del PC local (el .session es la
+sesion de Telegram del bot: revocar y regenerar esa sesion). El .env con los
+valores reales va aparte, en el archivo bot.env que acompaña al zip.
